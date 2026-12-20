@@ -99,7 +99,7 @@ other scripts are left alone.
 | DRUM | The 4 pad banks side by side, with the active bank in colour |
 | STEP | The Step Sequencer on the top row. GRID ◀ ▶ changes bars |
 | NOTE | Pad Perform on the 16 pads on the left |
-| PERFORM | Clip launcher. Hold a pad on an empty slot to create a clip. SHIFT + pad stops the track, ALT + pad deletes the clip, SHIFT + ALT + STOP stops all clips, MUTE launches the row and lights up while it plays, PATTERN and GRID scroll |
+| PERFORM | Clip launcher. Hold a pad on an empty slot to create a clip. SHIFT + pad stops the track, ALT + pad copies the clip, ALT + empty slot pastes it, SHIFT + ALT + pad deletes the clip, SHIFT + ALT + STOP stops all clips, MUTE launches the row and lights up while it plays, PATTERN and GRID scroll |
 
 | SHIFT + | Opens or triggers |
 |---|---|

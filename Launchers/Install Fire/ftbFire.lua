@@ -634,6 +634,36 @@ local function deleteClip(column, row)
     end
 end
 
+-- ALT + pad: copies the clip, or pastes it when the slot is empty. Only the position of the copied
+-- clip is kept, in the whole matrix: the MPC makes the copy when pasting. A paste never replaces an
+-- existing clip.
+local copiedClip = nil;            -- { column, row } in the whole matrix, nil: nothing copied
+
+local function copyOrPasteClip(column, row)
+    local ok, err = pcall(function()
+        local clip = aperture().clipProperties[column][row];
+        if aperture().ActiveMatrix.value == "Master" or clip.IsArrangement.value
+            or clip.State.value < clipStateEmpty then
+            return;
+        end
+        local globalColumn = aperture().ToGlobalColumn(column);
+        local globalRow = aperture().ToGlobalRow(row);
+        if mpc.clipMatrix.HasClip(globalColumn, globalRow) then
+            copiedClip = { globalColumn, globalRow };
+            mpc.ui.ShowTUIFeedback("Clip copied");
+        elseif copiedClip == nil or not mpc.clipMatrix.HasClip(copiedClip[1], copiedClip[2]) then
+            mpc.ui.ShowTUIFeedback("No clip to paste");
+        else
+            mpc.clipMatrix.CopyClip(copiedClip[1], copiedClip[2], globalColumn, globalRow);
+            mpc.ui.ShowTUIFeedback("Clip pasted");
+            print("[ftbFire] clip pasted: track " .. globalColumn .. ", row " .. globalRow);
+        end
+    end);
+    if not ok then
+        print("[ftbFire] copy or paste failed: " .. tostring(err));
+    end
+end
+
 -- Called by the timer: creates the clips of the empty pads held long enough
 local function checkLongPresses()
     for note, pressTick in pairs(heldEmptyPads) do
@@ -659,16 +689,18 @@ local function releasePerformPad(note)
     end
 end
 
--- PERFORM: a pad launches its clip; SHIFT + pad stops the track's clips; ALT + pad deletes
--- the clip
+-- PERFORM: a pad launches its clip; SHIFT + pad stops the track's clips; ALT + pad copies
+-- the clip, or pastes it into an empty slot; SHIFT + ALT + pad deletes the clip
 local function handlePerformPad(note)
     local index = note - padFirstNote;
     local row = index // padColumns;
     local column = index % padColumns;
-    if shiftHeld then
+    if shiftHeld and altHeld then
+        deleteClip(column, row);
+    elseif shiftHeld then
         pcall(function() aperture().StopClipsOnTrack(column); end);
     elseif altHeld then
-        deleteClip(column, row);
+        copyOrPasteClip(column, row);
     elseif isEmptySlot(column, row) then
         heldEmptyPads[note] = tick;
     else
@@ -1599,6 +1631,7 @@ function ftbFire.OnLoad()
     apertureRow = 0;
     apertureColumn = 0;
     heldEmptyPads = {};
+    copiedClip = nil;
     setupAperture();         -- 16 x 4 window onto the Clip Matrix, for the PERFORM layout
     bindPads();
     refreshPads(true);
