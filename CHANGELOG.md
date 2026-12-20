@@ -4,7 +4,7 @@ This project uses semantic versioning.
 
 ## Unreleased
 
-- PERFORM: SHIFT + ALT + STOP stops all clips.
+- PERFORM: ALT + STOP stops all clips.
 - PERFORM: the MUTE button of a row lights up while all its clips are playing.
 - PERFORM: ALT + pad copies a clip, and pastes it into an empty slot. SHIFT + ALT + pad deletes a clip.
 - PERFORM: holding a pad on an empty slot creates a clip.
