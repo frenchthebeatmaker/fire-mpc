@@ -548,6 +548,65 @@ local function refreshLayoutLeds()
     sendButtonLed(performNote, padLayout == "PERFORM" and ledModeOn or ledOff);
 end
 
+-- PERFORM: holding an empty pad creates a clip in its slot. A pad on an empty slot therefore only
+-- acts when it is released (short press) or after the delay (long press).
+local longPressTicks = 6;          -- 0.6 s
+local clipStateEmpty = 1;
+local heldEmptyPads = {};          -- pad note -> tick when it was pressed
+
+local function isEmptySlot(column, row)
+    local ok, empty = pcall(function()
+        local clip = aperture().clipProperties[column][row];
+        return clip.State.value == clipStateEmpty and not clip.IsArrangement.value;
+    end);
+    return ok and empty;
+end
+
+-- Creates a clip in an empty slot. CreateClip counts from the start of the whole matrix, not from
+-- the Fire's window, hence the conversion. Nothing happens if the slot turns out not to be empty,
+-- or in the matrix of the master tracks.
+local function createClip(column, row)
+    local ok, err = pcall(function()
+        if aperture().ActiveMatrix.value == "Master" or not isEmptySlot(column, row) then
+            return;
+        end
+        local globalColumn = aperture().ToGlobalColumn(column);
+        local globalRow = aperture().ToGlobalRow(row);
+        if not mpc.clipMatrix.HasClip(globalColumn, globalRow) then
+            mpc.clipMatrix.CreateClip(globalColumn, globalRow);
+            print("[ftbFire] clip created: track " .. globalColumn .. ", row " .. globalRow);
+        end
+    end);
+    if not ok then
+        print("[ftbFire] clip not created: " .. tostring(err));
+    end
+end
+
+-- Called by the timer: creates the clips of the empty pads held long enough
+local function checkLongPresses()
+    for note, pressTick in pairs(heldEmptyPads) do
+        if padLayout ~= "PERFORM" then
+            heldEmptyPads[note] = nil;
+        elseif tick - pressTick >= longPressTicks then
+            heldEmptyPads[note] = nil;
+            local index = note - padFirstNote;
+            createClip(index % padColumns, index // padColumns);
+        end
+    end
+end
+
+-- Pad released before the delay: a normal launch
+local function releasePerformPad(note)
+    if heldEmptyPads[note] == nil then
+        return;
+    end
+    heldEmptyPads[note] = nil;
+    if padLayout == "PERFORM" then
+        local index = note - padFirstNote;
+        pcall(function() aperture().TriggerClip(index % padColumns, index // padColumns); end);
+    end
+end
+
 -- PERFORM: a pad launches its clip; SHIFT + pad stops the track's clips
 local function handlePerformPad(note)
     local index = note - padFirstNote;
@@ -555,6 +614,8 @@ local function handlePerformPad(note)
     local column = index % padColumns;
     if shiftHeld then
         pcall(function() aperture().StopClipsOnTrack(column); end);
+    elseif isEmptySlot(column, row) then
+        heldEmptyPads[note] = tick;
     else
         pcall(function() aperture().TriggerClip(column, row); end);
     end
@@ -572,6 +633,7 @@ local apertureRow = 0;
 local apertureColumn = 0;
 
 local function moveAperture(rowDelta, columnDelta)
+    heldEmptyPads = {};            -- the pads no longer stand for the same slots
     apertureRow = math.max(0, apertureRow + rowDelta);
     apertureColumn = math.max(0, apertureColumn + columnDelta);
     pcall(function() aperture().SetFollowsTUI(false); end);
@@ -1279,6 +1341,8 @@ function ftbFire.HandleMIDINoteOff(channel, note, velocity)
         return;
     end
 
+    releasePerformPad(note);
+
     if note == shiftNote then
         shiftHeld = false;
         updateKnobBindings();
@@ -1430,6 +1494,7 @@ end
 function ftbFire.HandleTimer()
     tick = tick + 1;
     followMpcMode();   -- the Fire's layout follows the MPC's mode
+    checkLongPresses();
     refreshPads(false);
     refreshKnobPageLed();
     refreshScreen();   -- also follows changes made on the MPC (track, sequence, bank)
@@ -1467,6 +1532,7 @@ function ftbFire.OnLoad()
     lastMpcMode = nil;
     apertureRow = 0;
     apertureColumn = 0;
+    heldEmptyPads = {};
     setupAperture();         -- 16 x 4 window onto the Clip Matrix, for the PERFORM layout
     bindPads();
     refreshPads(true);
