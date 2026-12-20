@@ -5,7 +5,7 @@ This project uses semantic versioning.
 ## Unreleased
 
 - PERFORM: the MUTE button of a row lights up while all its clips are playing.
-- PERFORM: SHIFT + pad deletes a clip, and ALT + pad now stops the track.
+- PERFORM: ALT + pad deletes a clip.
 - PERFORM: holding a pad on an empty slot creates a clip.
 - REC now overdubs, and SHIFT + REC records.
 - SELECT scrolls through the list in the MPC's Browser. Press it to open or load.
