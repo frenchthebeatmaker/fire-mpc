@@ -676,6 +676,13 @@ local function handlePerformPad(note)
     end
 end
 
+-- PERFORM: SHIFT + ALT + STOP stops all the clips, of the normal and of the master tracks. The
+-- sequencer keeps running.
+local function stopAllClips()
+    pcall(function() mpc.clipMatrix.StopAllClips(); end);
+    pcall(function() mpc.masterClipMatrix.StopAllClips(); end);
+end
+
 -- PERFORM: the MUTE buttons of the 4 rows launch the whole row (scene)
 local function handlePerformRow(row)
     pcall(function() aperture().TriggerRow(row); end);
@@ -1289,6 +1296,9 @@ function ftbFire.HandleMIDINoteOn(channel, note, velocity)
         return;
     elseif shiftHeld and note == noteNote then
         openMpcWindow("TC");                    -- SHIFT + NOTE (SNAP): Timing Correct
+        return;
+    elseif shiftHeld and altHeld and note == stopNote and padLayout == "PERFORM" then
+        stopAllClips();                         -- SHIFT + ALT + STOP: stop all clips
         return;
     elseif shiftHeld and note == stopNote then
         toggleSequencerOption("GetCountInEnable", "SetCountInEnable", "Count-in");
