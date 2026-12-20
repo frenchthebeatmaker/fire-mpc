@@ -83,9 +83,10 @@ other scripts are left alone.
 
 | Fire | MPC |
 |---|---|
-| PLAY, STOP, REC | Play, stop (twice: cut all sounds), record |
-| SHIFT + PLAY / SHIFT + REC | Play from start / Overdub |
+| PLAY, STOP, REC | Play, stop (twice: cut all sounds), overdub (adds to the existing notes) |
+| SHIFT + PLAY / SHIFT + REC | Play from start / Record (replaces the existing notes) |
 | SELECT (press, then turn) | Tempo, pad bank or track. SHIFT: tempo in steps of 0.1 |
+| SELECT in the Browser | Turn: scroll through the list. Press: open the folder or load the item |
 | 4 knobs | 4 Q-Links. The Fire's screen shows the parameter and its value |
 | Grey button under the LEDs | Next knob page: Q-Links 1 to 4, 5 to 8, 9 to 12, 13 to 16. SHIFT: previous page |
 | SHIFT + knob | Fine adjust |

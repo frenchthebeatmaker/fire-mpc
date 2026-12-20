@@ -86,9 +86,10 @@ vides. Vos autres scripts restent en place.
 
 | Fire | MPC |
 |---|---|
-| PLAY, STOP, REC | Lecture, arrêt (deux fois : coupe tous les sons), enregistrement |
-| SHIFT + PLAY / SHIFT + REC | Lecture depuis le début / Overdub |
+| PLAY, STOP, REC | Lecture, arrêt (deux fois : coupe tous les sons), overdub (ajoute aux notes existantes) |
+| SHIFT + PLAY / SHIFT + REC | Lecture depuis le début / Enregistrement (remplace les notes existantes) |
 | SELECT (appuyer, puis tourner) | Tempo, banque de pads ou piste. SHIFT : tempo par pas de 0,1 |
+| SELECT dans le Browser | Tourner : faire défiler la liste. Appuyer : ouvrir le dossier ou charger l'élément |
 | 4 potards | 4 Q-Links. L'écran du Fire affiche le paramètre et sa valeur |
 | Bouton gris sous les LED | Page de potards suivante : Q-Links 1 à 4, 5 à 8, 9 à 12, 13 à 16. SHIFT : page précédente |
 | SHIFT + potard | Réglage fin |
@@ -127,4 +128,4 @@ Pas besoin de savoir coder ni d'avoir un abonnement : voir **[CUSTOMIZE.fr.md](C
 - Documentation des scripts de contrôleur et des launchers : le
   [MPC SDK](https://github.com/inmusic-software/mpc-sdk) d'inMusic.
 
-<!-- Translation of README.md, fingerprint a6ca34d1f5fd493b -->
+<!-- Translation of README.md, fingerprint dc792ac38f95dae8 -->

@@ -106,7 +106,8 @@ local ledCache = {};           -- last value sent per CC, to avoid flooding the 
 local padCache = {};           -- last colour sent per Fire pad ("r,g,b")
 local lastScreenText = nil;    -- last text shown, to send the image only when needed
 
--- SELECT encoder modes: press for the next one, turn to change its value
+-- SELECT encoder modes: press for the next one, turn to change its value (except in the Browser,
+-- see isBrowsing)
 local encoderModes = { "TEMPO", "BANK", "TRACK" };
 local encoderMode = 1;
 
@@ -773,8 +774,19 @@ local function stepTrack(direction)
     end
 end
 
+-- In the MPC's Browser and Sounds modes, the SELECT encoder acts as the MPC's own data dial: turn
+-- to scroll through the list, press to open or load the highlighted item.
+local function isBrowsing()
+    local mode = currentMpcMode();
+    return mode == "Browser" or mode == "Sounds";
+end
+
 -- One encoder click in the current mode (delta: signed number of clicks)
 local function handleEncoderTurn(delta)
+    if isBrowsing() then
+        pcall(function() mpc.controlSurface.dataDial.Twist(delta); end);
+        return;
+    end
     local mode = encoderModes[encoderMode];
     if mode == "TEMPO" then
         nudgeBpm(delta);
@@ -928,6 +940,9 @@ end
 
 -- Screen text for the encoder mode: large line (value) and small line (detail)
 local function modeTexts()
+    if isBrowsing() then
+        return "BROWSE", "PRESS: OPEN OR LOAD";
+    end
     local mode = encoderModes[encoderMode];
     if mode == "TEMPO" then
         return bpmText(), shiftHeld and "SHIFT: 0.1 STEPS" or "";
@@ -1025,7 +1040,8 @@ local function refreshScreen()
     local header, value, detail = knobTexts();
     if header == nil then
         value, detail = modeTexts();
-        header = encoderModes[encoderMode] .. "  " .. encoderMode .. "/" .. #encoderModes;
+        header = isBrowsing() and "SELECT"
+            or encoderModes[encoderMode] .. "  " .. encoderMode .. "/" .. #encoderModes;
     end
     local transport = transportText();
     local key = header .. "|" .. value .. "|" .. detail .. "|" .. transport;
@@ -1110,9 +1126,9 @@ end
 
 local function handleRec()
     if shiftHeld then
-        mpc.sequencer.Overdub();         -- SHIFT + REC: overdub
+        mpc.sequencer.Record();          -- SHIFT + REC (LOOP REC): record, replaces the notes
     else
-        mpc.sequencer.Record();
+        mpc.sequencer.Overdub();         -- REC: overdub, adds to the existing notes
     end
 end
 
@@ -1238,6 +1254,8 @@ function ftbFire.HandleMIDINoteOn(channel, note, velocity)
         forgetKnob();
         pageViewUntil = tick + pageViewTicks;
         refreshScreen();
+    elseif note == selectPressNote and isBrowsing() then
+        pcall(function() mpc.controlSurface.dataDial.Press(); end);
     elseif note == selectPressNote then
         encoderMode = encoderMode % #encoderModes + 1;
         refreshScreen();
