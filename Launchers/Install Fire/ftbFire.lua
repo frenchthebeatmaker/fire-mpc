@@ -87,7 +87,10 @@ local ledWhitelist = {
     [knobPageLed] = true,
     [playNote] = true, [stopNote] = true, [recNote] = true,
     [stepNote] = true, [noteNote] = true, [drumNote] = true, [performNote] = true,
+    [muteFirstNote] = true, [muteFirstNote + 1] = true,
+    [muteFirstNote + 2] = true, [muteFirstNote + 3] = true,
 };
+local ledRowPlaying = 2;       -- MUTE buttons: bright green (SEGGER, part 2)
 local ledModeOn = 1;           -- LED of the active layout button (STEP, DRUM...)
 
 -- The only SysEx commands allowed to the Fire. sendFireSysex refuses anything else.
@@ -416,6 +419,34 @@ local function clipRGB(column, row)
         return r // 4, g // 4, b // 4;          -- stopped: clip colour, dull
     end
     return r, g, b;                             -- playing: clip colour, bright
+end
+
+-- PERFORM: the MUTE button of a row lights up when all the clips of that row are playing, and
+-- blinks while they are waiting to start or stop
+local function rowLed(row)
+    local found, pending = false, false;
+    for column = 0, padColumns - 1 do
+        local ok, state = pcall(function()
+            return aperture().clipProperties[column][row].State.value;
+        end);
+        if ok and type(state) == "number" and state >= 2 then
+            if state == 2 then
+                return ledOff;                  -- a clip of this row is stopped
+            end
+            found = true;
+            pending = pending or state == 3 or state == 5;
+        end
+    end
+    if not found or (pending and (tick // 2) % 2 == 0) then
+        return ledOff;
+    end
+    return ledRowPlaying;
+end
+
+local function refreshRowLeds()
+    for row = 0, padRows - 1 do
+        sendButtonLed(muteFirstNote + row, padLayout == "PERFORM" and rowLed(row) or ledOff);
+    end
 end
 
 local function setupAperture()
@@ -1519,6 +1550,7 @@ function ftbFire.HandleTimer()
     followMpcMode();   -- the Fire's layout follows the MPC's mode
     checkLongPresses();
     refreshPads(false);
+    refreshRowLeds();
     refreshKnobPageLed();
     refreshScreen();   -- also follows changes made on the MPC (track, sequence, bank)
     showPendingMessage();
