@@ -1,0 +1,3 @@
+# The MPC runs Linux: Unix line endings are required, even from Windows
+* text=auto eol=lf
+*.png binary
