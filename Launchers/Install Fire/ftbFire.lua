@@ -582,6 +582,27 @@ local function createClip(column, row)
     end
 end
 
+-- Deletes the clip in a slot. Does nothing on an empty slot, on the arrangement row or in the
+-- matrix of the master tracks.
+local function deleteClip(column, row)
+    local ok, err = pcall(function()
+        local clip = aperture().clipProperties[column][row];
+        if aperture().ActiveMatrix.value == "Master" or clip.IsArrangement.value
+            or clip.State.value <= clipStateEmpty then
+            return;
+        end
+        local globalColumn = aperture().ToGlobalColumn(column);
+        local globalRow = aperture().ToGlobalRow(row);
+        if mpc.clipMatrix.HasClip(globalColumn, globalRow) then
+            mpc.clipMatrix.DeleteClip(globalColumn, globalRow);
+            print("[ftbFire] clip deleted: track " .. globalColumn .. ", row " .. globalRow);
+        end
+    end);
+    if not ok then
+        print("[ftbFire] clip not deleted: " .. tostring(err));
+    end
+end
+
 -- Called by the timer: creates the clips of the empty pads held long enough
 local function checkLongPresses()
     for note, pressTick in pairs(heldEmptyPads) do
@@ -607,12 +628,15 @@ local function releasePerformPad(note)
     end
 end
 
--- PERFORM: a pad launches its clip; SHIFT + pad stops the track's clips
+-- PERFORM: a pad launches its clip; SHIFT + pad stops the track's clips; SHIFT + ALT + pad deletes
+-- the clip
 local function handlePerformPad(note)
     local index = note - padFirstNote;
     local row = index // padColumns;
     local column = index % padColumns;
-    if shiftHeld then
+    if shiftHeld and altHeld then
+        deleteClip(column, row);
+    elseif shiftHeld then
         pcall(function() aperture().StopClipsOnTrack(column); end);
     elseif isEmptySlot(column, row) then
         heldEmptyPads[note] = tick;
