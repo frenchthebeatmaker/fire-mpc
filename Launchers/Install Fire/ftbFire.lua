@@ -628,15 +628,14 @@ local function releasePerformPad(note)
     end
 end
 
--- PERFORM: a pad launches its clip; SHIFT + pad stops the track's clips; SHIFT + ALT + pad deletes
--- the clip
+-- PERFORM: a pad launches its clip; SHIFT + pad deletes it; ALT + pad stops the track's clips
 local function handlePerformPad(note)
     local index = note - padFirstNote;
     local row = index // padColumns;
     local column = index % padColumns;
-    if shiftHeld and altHeld then
+    if shiftHeld then
         deleteClip(column, row);
-    elseif shiftHeld then
+    elseif altHeld then
         pcall(function() aperture().StopClipsOnTrack(column); end);
     elseif isEmptySlot(column, row) then
         heldEmptyPads[note] = tick;

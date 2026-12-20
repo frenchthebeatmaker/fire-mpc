@@ -4,7 +4,7 @@ This project uses semantic versioning.
 
 ## Unreleased
 
-- PERFORM: SHIFT + ALT + pad deletes a clip.
+- PERFORM: SHIFT + pad deletes a clip, and ALT + pad now stops the track.
 - PERFORM: holding a pad on an empty slot creates a clip.
 - REC now overdubs, and SHIFT + REC records.
 - SELECT scrolls through the list in the MPC's Browser. Press it to open or load.

@@ -102,7 +102,7 @@ vides. Vos autres scripts restent en place.
 | DRUM | Les 4 banques de pads côte à côte, avec la banque active en couleur |
 | STEP | Le Step Sequencer sur la rangée du haut. GRID ◀ ▶ change de mesure |
 | NOTE | Pad Perform sur les 16 pads de gauche |
-| PERFORM | Lanceur de clips. Maintenir un pad sur une case vide y crée un clip. SHIFT + pad arrête la piste, SHIFT + ALT + pad supprime le clip, MUTE lance la scène, PATTERN et GRID font défiler |
+| PERFORM | Lanceur de clips. Maintenir un pad sur une case vide y crée un clip. SHIFT + pad supprime le clip, ALT + pad arrête la piste, MUTE lance la scène, PATTERN et GRID font défiler |
 
 | SHIFT + | Ouvre ou déclenche |
 |---|---|
@@ -128,4 +128,4 @@ Pas besoin de savoir coder ni d'avoir un abonnement : voir **[CUSTOMIZE.fr.md](C
 - Documentation des scripts de contrôleur et des launchers : le
   [MPC SDK](https://github.com/inmusic-software/mpc-sdk) d'inMusic.
 
-<!-- Translation of README.md, fingerprint c1c6549397e0f96d -->
+<!-- Translation of README.md, fingerprint bd6e70fef6caaf95 -->
