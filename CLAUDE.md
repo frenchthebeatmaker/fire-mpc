@@ -4,7 +4,19 @@ This repository contains a Lua controller script that turns an Akai Fire into a 
 MPC (MPC OS 3.11), and two launchers that install and remove it. The person talking to you probably wants to
 change a shortcut, and may not know how to code.
 
-Everything in this repository is in English: code, comments, documentation and commit messages.
+Everything in this repository is in English: code, comments, documentation and commit messages. The only
+exceptions are the two French translations, `README.fr.md` and `CUSTOMIZE.fr.md`.
+
+## Keep both languages up to date
+
+`README.md` and `CUSTOMIZE.md` are the reference. **Any change to one of them must be made in its `.fr.md`
+translation in the same commit**, and the other way round. Then:
+
+1. Reread both versions side by side: same sections, same steps, same warnings.
+2. Run `python3 scripts/check-translations.py --stamp`, which records that the translation matches.
+
+Without `--stamp`, the script only checks. `scripts/make-zip.py` refuses to build a release if a translation is
+out of date. In French, keep the MPC's menu names in English, as they appear on its screen.
 
 ## How to answer
 

@@ -1,5 +1,7 @@
 # Akai Fire for MPC
 
+🇬🇧 **English** | 🇫🇷 [Français](README.fr.md)
+
 Turn an **Akai Fire** into a control surface for a **standalone MPC** running **MPC OS 3.11**: transport,
 coloured pads, Q-Links, Step Sequencer and clip launcher. You install it with an SD card and a button in the
 MPC's menu.
@@ -43,12 +45,39 @@ Independent project, not affiliated with Akai Professional or inMusic.
 If nothing happens, open `install-log.txt` in `Launchers/Install Fire` on the card: it says whether the copy
 worked.
 
+## What gets created on your MPC
+
+**Install Fire** copies two files to the MPC's **internal drive**, in `MPC Documents/Devices/FTB`:
+
+```text
+MPC Documents/                   already on your MPC
+└── Devices/                     created if it does not exist
+    └── FTB/                     created if it does not exist
+        ├── ftbFire.ini          tells the MPC which controller this is for (the Akai Fire)
+        ├── ftbFire.lua          the script: what each button, knob and pad does
+        └── just-installed.txt   temporary: triggers the "Fire script installed" message
+```
+
+- `Devices` is the folder where the MPC looks for controller scripts. It only looks on the internal drive,
+  which is why the files have to be copied there.
+- `just-installed.txt` is deleted automatically after 5 minutes. If you switch the MPC off before that, it stays
+  there and the message may come back at the next start. It is harmless, and **Uninstall Fire** removes it too.
+- On the card, each launcher writes its result to a text file in its own folder: `install-log.txt` or
+  `uninstall-log.txt`.
+
+The launchers write nothing else: no system file, project, sample or setting. They download nothing and do not
+restart the MPC.
+
+To check for yourself, open [install.sh](Launchers/Install%20Fire/install.sh) and
+[uninstall.sh](Launchers/Uninstall%20Fire/uninstall.sh): every step is explained in plain words.
+
 ## Uninstall
 
 1. Open **MENU**, go to the last page and press **Uninstall Fire**.
 2. In **MENU > Preferences > Enhancements**, turn off **Unverified Controller Scripts**.
 
-Only this project's files are removed. Your other scripts are left alone.
+This deletes the files listed above, then the `FTB` and `Devices` folders, but only if they are empty. Your
+other scripts are left alone.
 
 ## Controls
 

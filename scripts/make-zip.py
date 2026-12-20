@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """Builds dist/fire-mpc-<version>.zip for the release: the Launchers folder and the guides."""
 
+import subprocess
+import sys
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GUIDES = ("README.md", "CUSTOMIZE.md", "CLAUDE.md", "LICENSE", "VERSION")
+GUIDES = ("README.md", "README.fr.md", "CUSTOMIZE.md", "CUSTOMIZE.fr.md", "CLAUDE.md", "LICENSE", "VERSION")
 
 
 def main():
+    # No release with an outdated translation
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "check-translations.py")], check=True)
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     output = ROOT / "dist" / ("fire-mpc-%s.zip" % version)
     output.parent.mkdir(exist_ok=True)

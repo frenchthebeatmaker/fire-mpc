@@ -1,5 +1,7 @@
 # Change a shortcut with Claude, for free
 
+🇬🇧 **English** | 🇫🇷 [Français](CUSTOMIZE.fr.md)
+
 You do this in a normal chat on [claude.ai](https://claude.ai) or in the Claude app. You replace a few lines in
 one file, then install again from the SD card.
 

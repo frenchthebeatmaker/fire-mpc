@@ -2,6 +2,12 @@
 
 This project uses semantic versioning.
 
+## Unreleased
+
+- README: list of every file and folder created on the MPC and on the card.
+- `install.sh` and `uninstall.sh`: every step explained in the comments. No change in behaviour.
+- French translations of the README and of the customization guide.
+
 ## 0.1.0
 
 First version, still being tested: Akai Fire controller script, with the Install Fire and Uninstall Fire
